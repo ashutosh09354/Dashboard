@@ -1,0 +1,222 @@
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useNavigate, useLocation, Navigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { Mail, Lock, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react'
+
+import { useAuth } from '@/context/AuthContext'
+import { ROLE_HOME_ROUTE, DEMO_USERS } from '@/data/roles'
+import { loginSchema } from './loginSchema'
+import { cn } from '@/utils/cn'
+
+function LoginPage() {
+  const { login, isAuthenticated, role } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [showPassword, setShowPassword] = useState(false)
+  const [serverError, setServerError] = useState('')
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  })
+
+  // Already logged in — don't show the login screen again.
+  if (isAuthenticated) {
+    return <Navigate to={ROLE_HOME_ROUTE[role] ?? '/login'} replace />
+  }
+
+  const onSubmit = async (values) => {
+    setServerError('')
+    try {
+      const user = await login(values)
+      const redirectTo = location.state?.from?.pathname ?? ROLE_HOME_ROUTE[user.role]
+      navigate(redirectTo, { replace: true })
+    } catch (err) {
+      setServerError(err.message || 'Something went wrong. Please try again.')
+    }
+  }
+
+  return (
+    <div className="min-h-screen grid lg:grid-cols-2 bg-white">
+      {/* Brand panel */}
+      <div className="hidden lg:flex relative flex-col justify-between bg-sidebar text-white p-12 overflow-hidden">
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-20 blur-3xl"
+          style={{ background: 'radial-gradient(circle, var(--color-primary), transparent 70%)' }}
+        />
+        <div
+          className="pointer-events-none absolute bottom-0 left-0 w-72 h-72 rounded-full opacity-10 blur-3xl"
+          style={{ background: 'radial-gradient(circle, var(--color-primary), transparent 70%)' }}
+        />
+
+        <div className="relative flex items-center gap-2">
+          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center font-bold text-sidebar">
+            A
+          </div>
+          <span className="text-lg font-semibold tracking-tight">ABHEEPAY</span>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="relative max-w-md"
+        >
+          <p className="text-sm font-medium tracking-[0.2em] text-primary uppercase mb-4">
+            Fast Secure Payment
+          </p>
+          <h1 className="text-4xl font-semibold leading-tight mb-4">
+            One portal for every merchant, franchise and transaction.
+          </h1>
+          <p className="text-white/60 text-sm leading-relaxed">
+            Manage settlements, monitor transactions and grow your payment
+            network — all from a single, secure business dashboard.
+          </p>
+        </motion.div>
+
+        <div className="relative flex items-center gap-2 text-white/50 text-xs">
+          <ShieldCheck size={16} className="text-primary" />
+          <span>256-bit encrypted · PCI DSS compliant infrastructure</span>
+        </div>
+      </div>
+
+      {/* Form panel */}
+      <div className="flex items-center justify-center p-6 sm:p-12">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: 'easeOut' }}
+          className="w-full max-w-sm"
+        >
+          <div className="lg:hidden flex items-center gap-2 mb-10">
+            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center font-bold text-sidebar">
+              A
+            </div>
+            <span className="text-lg font-semibold tracking-tight text-text-primary">
+              ABHEEPAY
+            </span>
+          </div>
+
+          <h2 className="text-2xl font-semibold text-text-primary">Sign in</h2>
+          <p className="text-text-secondary text-sm mt-1.5 mb-8">
+            Enter your credentials to access your dashboard.
+          </p>
+
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-text-primary mb-1.5">
+                Email address
+              </label>
+              <div className="relative">
+                <Mail
+                  size={18}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
+                />
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@abheepay.com"
+                  {...register('email')}
+                  className={cn(
+                    'w-full h-11 pl-11 pr-4 rounded-xl border bg-light-bg text-sm text-text-primary',
+                    'placeholder:text-text-muted outline-none transition-colors',
+                    'focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10',
+                    errors.email ? 'border-danger' : 'border-border',
+                  )}
+                />
+              </div>
+              {errors.email && (
+                <p className="text-danger text-xs mt-1.5">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-text-primary mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <Lock
+                  size={18}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
+                />
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  {...register('password')}
+                  className={cn(
+                    'w-full h-11 pl-11 pr-11 rounded-xl border bg-light-bg text-sm text-text-primary',
+                    'placeholder:text-text-muted outline-none transition-colors',
+                    'focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10',
+                    errors.password ? 'border-danger' : 'border-border',
+                  )}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="text-danger text-xs mt-1.5">{errors.password.message}</p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between text-sm">
+              <label className="flex items-center gap-2 text-text-secondary cursor-pointer select-none">
+                <input type="checkbox" className="rounded border-border accent-primary" />
+                Remember me
+              </label>
+              <button type="button" className="text-primary font-medium hover:underline cursor-pointer">
+                Forgot password?
+              </button>
+            </div>
+
+            {serverError && (
+              <div className="rounded-xl bg-danger-bg text-danger text-sm px-4 py-3">
+                {serverError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={cn(
+                'w-full h-11 rounded-xl bg-primary text-sidebar font-semibold text-sm',
+                'flex items-center justify-center gap-2 transition-opacity cursor-pointer',
+                'hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed',
+              )}
+            >
+              {isSubmitting && <Loader2 size={16} className="animate-spin" />}
+              {isSubmitting ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+
+          {/* TEMPORARY — remove once the real backend endpoint is live. */}
+          <div className="mt-8 rounded-xl border border-border bg-light-bg px-4 py-3 text-xs text-text-secondary">
+            <p className="font-medium text-text-primary mb-1.5">Demo accounts (no backend yet)</p>
+            {DEMO_USERS.map((u) => (
+              <p key={u.email}>
+                {u.role.replace('_', ' ')}: <span className="text-text-primary">{u.email}</span> /{' '}
+                <span className="text-text-primary">{u.password}</span>
+              </p>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  )
+}
+
+export default LoginPage

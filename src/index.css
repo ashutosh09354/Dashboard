@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* ===========================================================
+   ABHEEPAY — Design Tokens
+   "Fast Secure Payment"
+   =========================================================== */
+@theme {
+  /* Brand colors */
+  --color-primary: #16D5D8;
+  --color-primary-dark: #11B8C4;
+  --color-secondary: #11B8C4;
+
+  /* Surfaces */
+  --color-sidebar: #0D1726;
+  --color-dark-bg: #1F2735;
+  --color-light-bg: #F6F8FC;
+  --color-card: #FFFFFF;
+
+  /* Status colors (used across stat cards, tables, badges) */
+  --color-success: #16A34A;
+  --color-success-bg: #E9F9EF;
+  --color-warning: #F59E0B;
+  --color-warning-bg: #FEF6E7;
+  --color-danger: #EF4444;
+  --color-danger-bg: #FDEDED;
+  --color-info: #3B82F6;
+  --color-info-bg: #EAF2FE;
+
+  /* Text */
+  --color-text-primary: #0D1726;
+  --color-text-secondary: #64748B;
+  --color-text-muted: #94A3B8;
+  --color-border: #E7EBF3;
+
+  /* Type */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Extra small breakpoint — Tailwind v4 has none by default;
+     used for 2-col stat grids on small phones before `sm` kicks in. */
+  --breakpoint-xs: 480px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-light-bg);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  /* Visible keyboard focus ring across the app */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
