@@ -171,7 +171,7 @@ function SuperAdminDashboard() {
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute flex flex-col items-center pointer-events-none">
-              <span className="text-xl font-semibold text-text-primary">
+              <span className="text-base leading-none font-semibold tracking-tight whitespace-nowrap text-text-primary">
                 {formatNumber(totalTransactionCount)}
               </span>
               <span className="text-xs text-text-muted">Total</span>

@@ -124,9 +124,9 @@ function Sidebar({ mobileOpen = false, onClose }) {
                 </button>
               </div>
               <SidebarNav items={items} hasPermission={hasPermission} onNavigate={onClose} />
-              <div className="p-4 border-t border-white/10 text-[11px] text-white/35">
+              {/* <div className="p-4 border-t border-white/10 text-[11px] text-white/35">
                 © {new Date().getFullYear()} ABHEEPAY. All rights reserved.
-              </div>
+              </div> */}
             </motion.aside>
           </>
         )}
